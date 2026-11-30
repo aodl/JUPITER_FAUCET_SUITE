@@ -36,7 +36,7 @@ function within(value, limit) {
   return valid(value) && encoder.encode(JSON.stringify(value)).length <= limit;
 }
 
-export function acceptNexus(parentOrigin, configure, clear, view = window) {
+export function acceptNexus(parentOrigin, configure, clear, view = window, present = () => {}) {
   const { parent } = view;
   if (parent === view) return;
   let session, instance, channel;
@@ -56,11 +56,21 @@ export function acceptNexus(parentOrigin, configure, clear, view = window) {
     }
     if (row.type !== 'channel' || channel || row.session !== session || row.instance !== instance || event.ports.length !== 1) return;
     const port = channel = event.ports[0];
-    let generation = 0, sequence = 0;
+    let generation = 0, sequence = 0, presentationSequence = 0;
     port.onmessage = ({ data }) => {
-      if (port !== channel || !within(data, 65536) || data.protocol !== protocol || data.type !== 'configure'
+      if (port !== channel || !within(data, 65536) || data.protocol !== protocol
           || data.session !== session || data.instance !== instance || !Number.isSafeInteger(data.generation)
-          || data.generation <= generation) return;
+          ) return;
+      if (data.type === 'presentation') {
+        if (generation === 0 || data.generation !== generation || data.version !== 1
+            || !['full', 'thumbnail'].includes(data.mode) || !Number.isSafeInteger(data.sequence)
+            || data.sequence <= presentationSequence) return;
+        presentationSequence = data.sequence;
+        present(data.mode);
+        return;
+      }
+      if (data.type !== 'configure' || data.generation <= generation) return;
+      presentationSequence = 0;
       generation = data.generation;
       sequence = 0;
       configure(data, values => {

@@ -321,5 +321,6 @@ test('raw HTML sinks stay inventoried for XSS review coverage', () => {
     'app/tracker-controller.js:wrapper.innerHTML = renderTrackerEmptyChart(message);',
     'dom-helpers.js:export function setPaneValueTrustedHtml(id, { value = null, loading = false, error = null } = {}) {',
     "dom-helpers.js:if (valueNode) valueNode.innerHTML = value ?? '';",
+    "tracker-widget.js:setPaneValueTrustedHtml('thumbnail-chart', { value: result.chart });",
   ]);
 });

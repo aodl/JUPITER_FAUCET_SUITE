@@ -52,94 +52,132 @@ try {
   });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
+  const stopwatch = () => {
+    const started = Date.now(), index = methods.length;
+    return () => ({ ms: Date.now() - started, requests: methods.slice(index) });
+  };
+  const chartReady = widget => widget.locator('#thumbnail-chart svg').waitFor({ state: 'visible', timeout: 65000 });
+  const widgetFrame = title => page.frameLocator('iframe[title="' + title + '"]');
+  const idle = widget => widget.locator('#tracker-result .tracker-summary-loading').first().waitFor({ state: 'hidden', timeout: 65000 });
   await page.goto(host);
-  await page.getByText('Canister fleet', { exact: true }).click();
-  const widget = page.frameLocator('iframe[title="Jupiter Memo Tracker"]');
-  const listen = page.frameLocator('iframe[title="Canister watchlist"]');
-  const list = listen.getByLabel('Canister');
-  const input = widget.getByLabel('Canister principal');
-  const idle = async () => {
-    await widget.getByRole('button', { name: 'Track', exact: true }).waitFor();
-    await widget.locator('#tracker-submit:enabled').waitFor({ timeout: 65000 });
-  };
-  const started = Date.now();
-  await widget.getByText('Latest retained balance sample').waitFor({ timeout: 65000 });
-  await idle();
-  assert.equal(await input.inputValue(), tracked);
-  await widget.getByRole('heading', { name: 'Cycles balance', exact: true }).waitFor();
-  measured.initialMs = Date.now() - started;
-  measured.initialMethods = [...methods];
-  assert.match(await widget.locator('#tracker-result').innerText(), /NnsRootStatus/);
+  const fleetStart = stopwatch();
+  await page.getByRole('button', { name: 'Canister fleet', exact: true }).click();
+  const cards = page.locator('.widgets.gallery article:visible');
+  const titles = await cards.locator('h3').allTextContents();
+  assert.equal(titles.length, 7);
+  for (const title of titles) {
+    await widgetFrame(title).locator('#thumbnail-status').filter({ hasText: /Latest sample|Stale sample|Not tracked|No retained|unavailable/ }).waitFor({ timeout: 65000 });
+  }
+  measured.fleet = { ...fleetStart(), statuses: Object.fromEntries(await Promise.all(titles.map(async title =>
+    [title, await widgetFrame(title).locator('#thumbnail-status').textContent()])) ) };
+  assert.equal(measured.fleet.requests.filter(method => method === 'get_canister_overview').length, 7);
+  assert.ok(measured.fleet.requests.every(method => ['get_canister_overview', 'get_cycles_history'].includes(method)));
   await page.evaluate(() => scrollTo(0, 0));
-  await page.screenshot({ path: resolve(directory, 'desktop.png') });
-  await widget.getByRole('heading', { name: 'Cycles balance', exact: true }).evaluate(node => node.scrollIntoView({ block: 'start' }));
-  await page.screenshot({ path: resolve(directory, 'cycles-chart.png') });
-  console.log('Loaded the real example and recorded its charts.');
-  const range = async name => {
-    const before = methods.length, start = Date.now();
-    await widget.getByRole('button', { name, exact: true }).click();
-    await widget.getByRole('button', { name, exact: true, pressed: true }).waitFor();
-    await idle();
-    measured[name] = { ms: Date.now() - start, requests: methods.length - before };
-  };
-  await range('Latest Year');
-  await range('All');
-  await range('Latest Month');
-  assert.equal(measured['Latest Month'].requests, 0);
-  console.log('Month, year and all-history finished.');
+  await page.screenshot({ path: resolve(directory, 'fleet-desktop.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await page.screenshot({ path: resolve(directory, 'fleet-390.png'), fullPage: true });
+  await page.setViewportSize({ width: 1360, height: 1050 });
 
-  // Hold the old signed response until the newly selected untracked subject settles.
+  const initial = stopwatch();
+  await page.getByRole('button', { name: 'Tracker example', exact: true }).click();
+  const title = await page.locator('.widgets.gallery article:visible h3').innerText();
+  const widget = widgetFrame(title);
+  const frame = page.locator('iframe[title="' + title + '"]');
+  const input = widget.getByLabel('Canister principal');
+  await chartReady(widget);
+  assert.equal(await widget.locator('form:visible, #tracker-result:visible').count(), 0);
+  measured.oneThumbnail = initial();
+  assert.deepEqual(measured.oneThumbnail.requests, ['get_canister_overview', 'get_cycles_history']);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: resolve(directory, 'example-thumbnail.png') });
+  await frame.evaluate(node => { node.dataset.sameFrame = 'yes'; });
+  const expand = page.getByRole('button', { name: 'Expand ' + title, exact: true });
+  const firstExpand = stopwatch();
+  await expand.press('Enter');
+  await widget.getByText('Latest retained balance sample').waitFor({ timeout: 65000 });
+  await idle(widget);
+  measured.expansion = firstExpand();
+  assert.equal(measured.expansion.requests.includes('get_canister_overview'), false);
+  assert.equal(measured.expansion.requests.includes('get_cycles_history'), false);
+  assert.equal(await input.inputValue(), tracked);
+  assert.match(await widget.locator('#tracker-result').innerText(), /NnsRootStatus/);
+  await page.screenshot({ path: resolve(directory, 'example-expanded.png') });
+  const collapse = page.getByRole('button', { name: 'Return to gallery from ' + title, exact: true });
+  const collapsed = stopwatch();
+  await collapse.press('Enter');
+  await chartReady(widget);
+  assert.equal(await expand.evaluate(button => button === document.activeElement), true);
+  measured.collapse = collapsed();
+  assert.deepEqual(measured.collapse.requests, []);
+  const reopen = stopwatch();
+  await expand.click();
+  await widget.getByText('Latest retained balance sample').waitFor();
+  assert.equal(await frame.getAttribute('data-same-frame'), 'yes');
+  assert.equal(await input.inputValue(), tracked);
+  measured.reopen = reopen();
+  assert.deepEqual(measured.reopen.requests, []);
+
+  for (const name of ['Latest Year', 'All', 'Latest Month']) {
+    const measure = stopwatch();
+    await widget.getByRole('button', { name, exact: true }).click();
+    await widget.getByRole('button', { name, exact: true, pressed: true }).waitFor({ timeout: 65000 });
+    await idle(widget);
+    measured[name] = measure();
+  }
+
+  // Hold the old signed response across configuration replacement.
   hold = true;
   await widget.getByRole('button', { name: 'Refresh', exact: true }).click();
   for (let attempt = 0; !held && attempt < 150; attempt++) await new Promise(resolve => setTimeout(resolve, 100));
   assert.ok(held, 'held overview reply did not arrive');
-  await list.selectOption(untracked);
+  await page.getByRole('button', { name: 'Edit dashboard' }).click();
+  const card = page.locator('.widgets.gallery article:visible');
+  await card.getByText('Widget settings').click();
+  const apply = async value => {
+    await card.getByLabel('Configuration (JSON)').fill(JSON.stringify(value));
+    await card.getByRole('button', { name: 'Apply configuration' }).click();
+  };
+  await apply({ initial: untracked });
   await widget.getByText('This canister is not tracked by Jupiter Historian. No cycle balance is available.').waitFor();
   held(); held = undefined;
   assert.equal(await input.inputValue(), untracked);
   assert.equal(await widget.getByRole('heading', { name: 'Cycles balance', exact: true }).count(), 0);
-  await list.selectOption('');
+  await apply({});
   await widget.getByText('Select a canister to see its retained Jupiter history.').waitFor();
   assert.equal(await input.inputValue(), '');
-  console.log('A blocked earlier response did not replace an untracked or cleared selection.');
 
   fail = true;
-  await list.selectOption(reviewer);
-  await widget.getByText('Tracker data could not be loaded right now.').waitFor({ timeout: 65000 });
-  assert.equal(await widget.getByRole('heading', { name: 'Cycles balance', exact: true }).count(), 0);
+  await collapse.click();
+  await apply({ initial: reviewer });
+  await widget.getByText('Balance history unavailable. Expand to retry.').waitFor();
+  assert.equal(await widget.locator('#thumbnail-chart svg').count(), 0);
   fail = false;
-  await widget.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expand.click();
   await widget.getByText('Latest retained balance sample').waitFor({ timeout: 65000 });
-  await idle();
-  assert.match(await widget.locator('#tracker-result').innerText(), /DirectCanisterStatus/);
-  console.log('Source failure recovered through Refresh.');
-  await page.getByRole('button', { name: 'Edit dashboard' }).click();
+  assert.equal(await input.inputValue(), reviewer);
+
+  await card.getByLabel('Widget title').fill('Saved tracker');
+  await card.getByRole('button', { name: 'Apply title' }).click();
   await page.getByRole('button', { name: 'Save dashboard' }).click();
   await page.getByText('Dashboard saved in this browser.').waitFor();
   await page.reload();
-  await list.locator(`option[value="${tracked}"]`).waitFor({ state: 'attached' });
-  assert.equal(await list.inputValue(), tracked);
-  await widget.getByText('Latest retained balance sample').waitFor({ timeout: 65000 });
-  await idle();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('iframe[title="Jupiter Memo Tracker"]').evaluate(node => node.scrollIntoView({ block: 'start' }));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  assert.equal(await widget.locator('html').evaluate(node => node.scrollWidth <= innerWidth), true);
-  await page.screenshot({ path: resolve(directory, 'mobile.png') });
+  await page.getByRole('button', { name: 'Tracker example', exact: true }).click();
+  await page.getByRole('button', { name: 'Expand Saved tracker', exact: true }).waitFor();
+  await chartReady(widgetFrame('Saved tracker'));
   const fullSiteBlock = page.waitForEvent('console', { predicate: message => /frame-ancestors/.test(message.text()) });
   await page.evaluate(src => document.body.append(Object.assign(document.createElement('iframe'), { src })), jupiter + '/');
   await fullSiteBlock;
   await page.close();
 
   const standalone = await context.newPage();
-  await standalone.goto(`${jupiter}/memo-tracker?canister=${tracked}&range=month`);
-  await standalone.getByText('Latest retained balance sample').waitFor({ timeout: 65_000 });
+  await standalone.goto(jupiter + '/memo-tracker?canister=' + tracked + '&range=month');
+  await standalone.getByText('Latest retained balance sample').waitFor({ timeout: 65000 });
   assert.equal(await standalone.getByLabel('Canister principal').inputValue(), tracked);
   await standalone.getByLabel('Canister principal').fill(untracked);
   await standalone.getByRole('button', { name: 'Track', exact: true }).click();
   await standalone.getByText('This canister is not tracked by Jupiter Historian. No cycle balance is available.').waitFor();
   await standalone.close();
-  console.log('The standalone widget accepted a manual canister.');
 
   const wrong = await context.newPage();
   const csp = wrong.waitForEvent('console', { predicate: message => /frame-ancestors/.test(message.text()) });

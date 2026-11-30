@@ -798,9 +798,63 @@ function trackerRangeRank(range) {
   return 1;
 }
 
-function trackerRangeCutoffNanos(range, anchorMs = Date.now()) {
+export function trackerRangeCutoffNanos(range, anchorMs = Date.now()) {
   const cutoffMs = trackerRangeCutoffMs(range, anchorMs);
   return cutoffMs === null ? null : BigInt(cutoffMs) * 1_000_000n;
+}
+
+const trackerCyclesChartPoints = (data) => sortedCycleSamples(data).map((sample) => {
+  const millis = Number(sample.timestampNanos / 1_000_000n);
+  const date = new Date(millis);
+  return {
+    label: `${date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })} UTC`,
+    timestampNanos: sample.timestampNanos,
+    startMs: millis,
+    endMs: millis + 1,
+    cycles: sample.cycles,
+  };
+});
+
+const trackerCyclesPointLabel = (point) => `${formatTimestampNanos(point.timestampNanos)}: ${formatCycles(point.cycles)}`;
+
+
+function renderCyclesBalanceChart(points, rangeLabel, timelineBuckets, compact = false) {
+  return renderLineChart({
+    buckets: points,
+    valueKey: 'cycles',
+    emptyMessage: `No cycles samples are available in ${rangeLabel}.`,
+    ariaLabel: `Cycles balance in ${rangeLabel}`,
+    valueFormatter: formatCycles,
+    pointLabelBuilder: trackerCyclesPointLabel,
+    xAxis: 'time',
+    xDomainBuckets: timelineBuckets,
+    xTickBuckets: timelineBuckets,
+    compact,
+  });
+}
+
+export function renderTrackerBalanceThumbnail(data, now = Date.now()) {
+  if (!data.overview) return { status: 'Not tracked by Jupiter Historian.' };
+  const points = trackerCyclesChartPoints(data);
+  const probe = optValue(data.overview.meta?.last_cycles_probe_result);
+  const probeUnavailable = probe && !probe.Ok;
+  if (!points.length) return { status: [
+    data.overview.cycles_points ? 'No retained balance samples in the last month.' : 'Tracked. No retained balance samples.',
+    ...(probeUnavailable ? ['Last probe unavailable.'] : []),
+  ].join(' ') };
+  const latest = points.at(-1);
+  const stale = now - latest.startMs > 14 * 86400000;
+  const status = [
+    `${stale ? 'Stale sample' : 'Latest sample'}: ${formatTimestampNanos(latest.timestampNanos)}`,
+    ...(probeUnavailable ? ['Last probe unavailable.'] : []),
+    ...(!data.cycles.complete ? ['Showing the newest available page.'] : []),
+  ].join(' ');
+  const monthStart = data.minTimestampNanos == null ? trackerRangeCutoffMs('month', now) : Number(data.minTimestampNanos / 1_000_000n);
+  const ticks = [monthStart, monthStart + 15 * 86400000, Math.max(now, latest.startMs)].map(startMs => ({
+    startMs, endMs: startMs + 1,
+    label: new Date(startMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  }));
+  return { chart: renderCyclesBalanceChart(points, TRACKER_RANGE_LABELS.month, ticks, true), status };
 }
 
 export function createTrackerController({
@@ -1101,20 +1155,6 @@ export function createTrackerController({
     });
   };
 
-  const trackerCyclesChartPoints = (data) => sortedCycleSamples(data).map((sample) => {
-    const millis = Number(sample.timestampNanos / 1_000_000n);
-    const date = new Date(millis);
-    return {
-      label: `${date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })} UTC`,
-      timestampNanos: sample.timestampNanos,
-      startMs: millis,
-      endMs: millis + 1,
-      cycles: sample.cycles,
-    };
-  });
-
-  const trackerCyclesPointLabel = (point) => `${formatTimestampNanos(point.timestampNanos)}: ${formatCycles(point.cycles)}`;
-
   const renderTrackerCyclesChart = (data, timelineBuckets, fullData = data) => {
     const points = trackerCyclesChartPoints(data);
     if (points.length === 0) {
@@ -1128,17 +1168,7 @@ export function createTrackerController({
       return `<div class="tracker-chart-empty">${escapeHtml(status.chartMessage)} ${renderCyclesHelpIcon()}</div>`;
     }
 
-    return renderLineChart({
-      buckets: points,
-      valueKey: 'cycles',
-      emptyMessage: `No cycles samples are available in ${trackerRangeLabel()}.`,
-      ariaLabel: `Cycles balance in ${trackerRangeLabel()}`,
-      valueFormatter: formatCycles,
-      pointLabelBuilder: trackerCyclesPointLabel,
-      xAxis: 'time',
-      xDomainBuckets: timelineBuckets,
-      xTickBuckets: timelineBuckets,
-    });
+    return renderCyclesBalanceChart(points, trackerRangeLabel(), timelineBuckets);
   };
 
   const renderTrackerCharts = (data, fullData = data) => {

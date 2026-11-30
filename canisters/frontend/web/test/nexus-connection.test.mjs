@@ -44,3 +44,30 @@ test('Nexus connection requires exact parent, session, and advancing generation'
   assert.equal(cleared, 1);
   assert.deepEqual(sent.map(row => [row.generation, row.sequence, Object.keys(row.values)]), [[2, 1, ['canister']], [2, 2, []]]);
 });
+
+test('presentation is separately sequenced and cannot change the accepted configuration generation', () => {
+  let receive;
+  const presented = [];
+  const parent = { postMessage() {} };
+  const view = { parent, addEventListener: (_, listener) => { receive = listener; } };
+  const port = { close() {} };
+  const base = { protocol: 'network-nexus/0.1', instance: 'tracker', session: 'active' };
+  const event = type => ({ origin, source: parent, ports: [port], data: { ...base, type } });
+  acceptNexus(origin, () => {}, () => {}, view, mode => presented.push(mode));
+  receive(event('hello'));
+  receive(event('channel'));
+  const send = (type, data) => port.onmessage({ data: { ...base, type, ...data } });
+  const thumb = { generation: 1, version: 1, sequence: 1, mode: 'thumbnail' };
+  send('presentation', thumb);
+  send('configure', { generation: 1 });
+  send('presentation', { ...thumb, session: 'other' });
+  send('presentation', { ...thumb, version: 2 });
+  send('presentation', thumb);
+  send('presentation', { ...thumb, mode: 'full' });
+  send('presentation', { ...thumb, sequence: 2, generation: 2 });
+  send('presentation', { ...thumb, sequence: 2, mode: 'full' });
+  send('configure', { generation: 2 });
+  send('presentation', { ...thumb, sequence: 3 });
+  send('presentation', { ...thumb, generation: 2 });
+  assert.deepEqual(presented, ['thumbnail', 'full', 'thumbnail']);
+});

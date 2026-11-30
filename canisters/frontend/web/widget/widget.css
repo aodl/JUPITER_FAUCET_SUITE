@@ -8,7 +8,6 @@ main { max-width: 74rem; margin-inline: auto; min-width: 0; }
 .widget-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .7rem 0; }
 a { color: #a6d5ff; }
 .widget-source { color: #b2c2d8; font-size: .88rem; margin: .7rem 0; }
-.watchlist { display: block; margin-top: .45rem; padding: .65rem; font: inherit; width: 100%; max-width: 30rem; border: 1px solid #6b87ac; border-radius: .45rem; background: #1b2940; }
 .jupiter-widget .tracker-summary-grid { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .jupiter-widget .pane-detail-value { overflow-wrap: anywhere; }
 .jupiter-widget .tracker-chart-wrapper, .jupiter-widget .tracker-chart-card { min-width: 0; }
@@ -17,3 +16,7 @@ a { color: #a6d5ff; }
 .jupiter-widget .pane-page-button { cursor: pointer; }
 .jupiter-widget .pane-page-button:disabled { cursor: default; opacity: .65; }
 .jupiter-widget .mono { font-family: ui-monospace, monospace; }
+[hidden] { display: none !important; }
+body.thumbnail-mode { padding: .45rem; }
+#thumbnail-chart .tracker-chart-svg { width: 100%; height: auto; max-height: 9.5rem; }
+#thumbnail-status { margin: .35rem 0; color: #b2c2d8; font-size: .85rem; }

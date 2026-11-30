@@ -40,12 +40,14 @@ export function renderEmptyChart(message, { className = 'tracker-chart-empty' } 
   return `<div class="${escapeChartHtml(className)}">${escapeChartHtml(message)}</div>`;
 }
 
-function chartGeometry() {
-  const chartWidth = DEFAULT_WIDTH - DEFAULT_PAD_LEFT - DEFAULT_PAD_RIGHT;
-  const chartHeight = DEFAULT_HEIGHT - DEFAULT_PAD_TOP - DEFAULT_PAD_BOTTOM;
+function chartGeometry(compact = false) {
+  const width = compact ? 360 : DEFAULT_WIDTH;
+  const height = compact ? 145 : DEFAULT_HEIGHT;
+  const chartWidth = width - DEFAULT_PAD_LEFT - DEFAULT_PAD_RIGHT;
+  const chartHeight = height - DEFAULT_PAD_TOP - DEFAULT_PAD_BOTTOM;
   return {
-    width: DEFAULT_WIDTH,
-    height: DEFAULT_HEIGHT,
+    width,
+    height,
     padLeft: DEFAULT_PAD_LEFT,
     padRight: DEFAULT_PAD_RIGHT,
     padTop: DEFAULT_PAD_TOP,
@@ -260,6 +262,7 @@ export function renderLineChart({
   xAxis = 'category',
   xDomainBuckets = null,
   xTickBuckets = null,
+  compact = false,
 }) {
   const rows = Array.isArray(buckets) ? buckets : [];
   const valueBuckets = rows.filter((bucket) => bucket?.[valueKey] !== null && bucket?.[valueKey] !== undefined);
@@ -288,7 +291,7 @@ export function renderLineChart({
     }
   }
 
-  const { width, height, padLeft, padRight, padTop, chartWidth, chartHeight } = chartGeometry();
+  const { width, height, padLeft, padRight, padTop, chartWidth, chartHeight } = chartGeometry(compact);
   const slot = chartWidth / Math.max(1, rows.length);
   const domain = xAxis === 'time' ? timeDomain(rows, xDomainBuckets) : null;
   const pointFor = (bucket, index) => {

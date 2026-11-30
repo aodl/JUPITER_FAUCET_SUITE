@@ -99,10 +99,8 @@ const styles = await readFile(path.join(widgetSource, 'widget.css'));
 const stylesName = `tracker.${assetHash(styles)}.css`;
 await writeFile(path.join(outDir, stylesName), styles);
 const metricsVersion = assetHash(await readFile(path.join(assetsDir, 'metrics.css')));
-for (const document of ['memo-tracker', 'canister-watchlist']) {
-  const source = await readFile(path.join(widgetSource, `${document}.html`), 'utf8');
-  await writeFile(path.join(outDir, `${document}.html`), source
-    .replaceAll('__WIDGET_BUNDLE__', `generated/${trackerName}`)
-    .replaceAll('__WIDGET_STYLES__', `generated/${stylesName}`)
-    .replaceAll('__METRICS_VERSION__', metricsVersion));
-}
+const source = await readFile(path.join(widgetSource, 'memo-tracker.html'), 'utf8');
+await writeFile(path.join(outDir, 'memo-tracker.html'), source
+  .replaceAll('__WIDGET_BUNDLE__', `generated/${trackerName}`)
+  .replaceAll('__WIDGET_STYLES__', `generated/${stylesName}`)
+  .replaceAll('__METRICS_VERSION__', metricsVersion));
