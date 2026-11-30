@@ -1,0 +1,11 @@
+url v2.5.9
+└── reqwest v0.12.28
+    └── pocket-ic v15.0.0
+        [dev-dependencies]
+        ├── jupiter-disburser v0.2.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/disburser)
+        ├── jupiter-faucet v0.2.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/faucet)
+        ├── jupiter-historian v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/historian)
+        ├── jupiter-lifeline v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/lifeline)
+        ├── jupiter-relay v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/relay)
+        ├── jupiter-sns-rewards v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/sns-rewards)
+        └── xtask v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/tools/xtask)
