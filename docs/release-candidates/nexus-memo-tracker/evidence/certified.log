@@ -1,0 +1,23 @@
+uxrrr-q7777-77774-qaaaq-cai / 61d05c609f48fd4700b96edc92ec08547127ee035405f8d3cd6cd39864e0fd0e
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self';              connect-src 'self' https://icp0.io https://*.icp0.io https://icp-api.io;              base-uri 'self';              script-src 'self';              img-src 'self' data:;              style-src 'self';              style-src-attr 'none';              worker-src 'none';              child-src 'none';              frame-src 'none';              manifest-src 'self';              form-action 'self';              object-src 'none';              frame-ancestors 'self' https://jupiter-faucet.com https://www.jupiter-faucet.com;              upgrade-insecure-requests
+cross-origin-embedder-policy: require-corp
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+uxrrr-q7777-77774-qaaaq-cai /memo-tracker ef9d1c0f4dcded8c29654bd179384e37701a0f80b53ccbe2fe3add6f4930669d
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self';              connect-src 'self' https://icp0.io https://*.icp0.io https://icp-api.io;              base-uri 'self';              script-src 'self';              img-src 'self' data:;              style-src 'self';              style-src-attr 'none';              worker-src 'none';              child-src 'none';              frame-src 'none';              manifest-src 'self';              form-action 'none';              object-src 'none';              frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net;              upgrade-insecure-requests
+cross-origin-embedder-policy: require-corp
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+uxrrr-q7777-77774-qaaaq-cai /canister-watchlist 7a3a1d783694befca537ac0884c62138cfe96b8e5627fd2fc74cc89be2aa4162
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self';              connect-src 'self' https://icp0.io https://*.icp0.io https://icp-api.io;              base-uri 'self';              script-src 'self';              img-src 'self' data:;              style-src 'self';              style-src-attr 'none';              worker-src 'none';              child-src 'none';              frame-src 'none';              manifest-src 'self';              form-action 'none';              object-src 'none';              frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net;              upgrade-insecure-requests
+cross-origin-embedder-policy: require-corp
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+uqqxf-5h777-77774-qaaaa-cai /catalogue.json 50e87a199a59d3aee62aaea2156d1ddee5f877d9621194ae27d127a4c0572b87
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
+Verified /generated/tracker.3a6a269edc40.css
+Verified /generated/tracker.fb8b2956043a.js

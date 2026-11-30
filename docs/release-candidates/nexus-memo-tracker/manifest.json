@@ -1,0 +1,16 @@
+{
+  "runtimeRevision": "4cd4fa4eba52ace002ceec01b0a893e4181bb761",
+  "precedingMaster": "ed756fa7ba17abfd918a89f63d3e20c827b057ec",
+  "assetVersion": "frontend-nexus-4cd4fa4eba52",
+  "package": {
+    "path": "packages/jupiter_faucet_frontend.wasm.gz",
+    "bytes": 2461812,
+    "sha256": "3ff8a382943bd58d3e6feb6c42052bb5f96bf648a8742cd83241fddd8f68f505"
+  },
+  "wasm": {
+    "bytes": 4328816,
+    "sha256": "e1c5af9c118c6c366581a51e73b12b534bd3394b0556c724cd83600a6cc1a7e2"
+  },
+  "target": "wasm32-unknown-unknown",
+  "productionInstallAuthorized": false
+}

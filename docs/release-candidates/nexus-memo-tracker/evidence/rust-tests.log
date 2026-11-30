@@ -1,0 +1,38 @@
+   Compiling num-bigint v0.4.6
+   Compiling aho-corasick v1.1.4
+   Compiling candid v0.10.29
+   Compiling serde_cbor v0.11.2
+   Compiling regex-automata v0.4.14
+   Compiling ic-certification v3.2.0
+   Compiling bstr v1.12.1
+   Compiling globset v0.4.18
+   Compiling ic-http-certification v3.2.0
+   Compiling ic-asset-certification v3.2.0
+   Compiling ic-cdk-macros v0.20.1
+   Compiling ic-cdk v0.20.1
+   Compiling jupiter-faucet-frontend v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/frontend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.22s
+     Running unittests src/lib.rs (target/debug/deps/jupiter_faucet_frontend-20ecabafcca14a9f)
+
+running 19 tests
+test tests::asset_headers_include_expected_defaults_and_overrides ... ok
+test tests::csp_spells_out_explicit_frontend_directives ... ok
+test tests::certified_root_fallback_is_not_found_page_not_index ... ok
+test tests::diagram_viewer_serves_as_no_cache_html ... ok
+test tests::get_cache_busted_preview_jpg_serves_cross_origin_image_asset ... ok
+test tests::generated_app_bundle_remains_routable_as_javascript ... ok
+test tests::get_preview_jpg_returns_404_after_legacy_asset_removal ... ok
+test tests::head_cache_busted_preview_jpg_serves_certified_cross_origin_image_headers_without_body ... ok
+test tests::head_index_html_serves_index_metadata ... ok
+test tests::head_compressible_asset_is_not_served_as_unencoded_asset ... ok
+test tests::head_preview_jpg_returns_404_after_legacy_head_entry_removal ... ok
+test tests::head_root_serves_index_metadata ... ok
+test tests::http_request_returns_bad_request_for_malformed_urls ... ok
+test tests::index_html_uses_cache_busted_social_preview_image_url ... ok
+test tests::head_unknown_path_returns_404_not_index ... ok
+test tests::no_asset_matching_request_url_maps_to_not_found ... ok
+test tests::plain_error_response_includes_security_and_cache_headers ... ok
+test tests::nexus_policy_is_scoped_to_certified_widget_documents ... ok
+test tests::private_build_and_metrics_routes_are_not_public_endpoints ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.38s
