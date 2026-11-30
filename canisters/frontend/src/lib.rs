@@ -45,6 +45,8 @@ static ASSETS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/public");
 const IMMUTABLE_ASSET_CACHE_CONTROL: &str = "public, max-age=31536000, immutable";
 const NO_CACHE_ASSET_CACHE_CONTROL: &str = "public, no-cache, no-store";
 const SOCIAL_PREVIEW_IMAGE_PATHS: [&str; 1] = ["og/preview-20260520.jpg"];
+const WIDGET_DOCUMENTS: [(&str, &str); 1] = [("generated/memo-tracker.html", "/memo-tracker")];
+const NEXUS_PARENT: &str = "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net";
 const PRIVATE_BUILD_MANIFEST_PATH: &str = "generated/frontend-bundle.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -155,8 +157,8 @@ fn no_cache_asset_file(
     AssetConfig::File {
         path: path.to_string(),
         content_type: Some(content_type.to_string()),
-        headers: get_asset_headers_with_corp(
-            "same-origin",
+        headers: get_asset_headers_for_path(
+            path,
             cache_control_header(NO_CACHE_ASSET_CACHE_CONTROL),
         ),
         fallback_for,
@@ -171,7 +173,7 @@ fn certify_all_assets() {
         AssetEncoding::Gzip.default_config(),
     ];
 
-    let asset_configs = vec![
+    let mut asset_configs = vec![
         no_cache_asset_file(
             "index.html",
             "text/html",
@@ -213,6 +215,18 @@ fn certify_all_assets() {
         ),
     ];
 
+    for (path, alias) in WIDGET_DOCUMENTS {
+        if ASSETS_DIR.get_file(path).is_some() {
+            asset_configs.push(no_cache_asset_file(
+                path,
+                "text/html",
+                vec![alias],
+                vec![],
+                vec![],
+            ));
+        }
+    }
+
     let mut assets = Vec::new();
     collect_assets(&ASSETS_DIR, &mut assets);
 
@@ -252,6 +266,21 @@ fn certify_head_assets(dir: &Dir<'static>) -> Result<(), String> {
         index_headers,
         HeadAssetMatchKind::Exact,
     )?;
+
+    for (path, alias) in WIDGET_DOCUMENTS {
+        if let Some(file) = dir.get_file(path) {
+            let headers = asset_headers_for_path(path, file.contents().len());
+            for route in [format!("/{path}"), alias.to_string()] {
+                insert_head_asset(
+                    &mut head_assets,
+                    &route,
+                    StatusCode::OK,
+                    headers.clone(),
+                    HeadAssetMatchKind::Exact,
+                )?;
+            }
+        }
+    }
 
     for path in SOCIAL_PREVIEW_IMAGE_PATHS {
         let preview_file = dir
@@ -327,12 +356,15 @@ fn insert_head_asset(
 }
 
 fn asset_headers_for_path(path: &str, content_length: usize) -> Vec<HeaderField> {
-    let cache_control =
-        if path == "index.html" || path == "404.html" || path == ".well-known/ic-domains" {
-            NO_CACHE_ASSET_CACHE_CONTROL
-        } else {
-            IMMUTABLE_ASSET_CACHE_CONTROL
-        };
+    let cache_control = if path == "index.html"
+        || path == "404.html"
+        || path == ".well-known/ic-domains"
+        || widget_document(path)
+    {
+        NO_CACHE_ASSET_CACHE_CONTROL
+    } else {
+        IMMUTABLE_ASSET_CACHE_CONTROL
+    };
 
     let mut headers = vec![("content-length".to_string(), content_length.to_string())];
     headers.extend(get_asset_headers_for_path(
@@ -359,6 +391,7 @@ fn asset_headers_for_path(path: &str, content_length: usize) -> Vec<HeaderField>
 
 fn content_type_for_path(path: &str) -> Option<&'static str> {
     match path {
+        _ if widget_document(path) => Some("text/html"),
         "index.html" | "404.html" => Some("text/html"),
         ".well-known/ic-domains" => Some("text/plain"),
         _ if path.ends_with(".js") => Some("text/javascript"),
@@ -480,7 +513,27 @@ fn get_asset_headers_for_path(
     } else {
         "same-origin"
     };
-    get_asset_headers_with_corp(corp, additional_headers)
+    let mut headers = get_asset_headers_with_corp(corp, additional_headers);
+    if widget_document(path) {
+        let csp = headers
+            .iter_mut()
+            .find(|(name, _)| name == "content-security-policy")
+            .expect("asset CSP");
+        csp.1 = csp
+            .1
+            .replace(
+                "frame-ancestors 'self' https://jupiter-faucet.com https://www.jupiter-faucet.com",
+                &format!("frame-ancestors {NEXUS_PARENT}"),
+            )
+            .replace("form-action 'self'", "form-action 'none'");
+    }
+    headers
+}
+
+fn widget_document(path: &str) -> bool {
+    WIDGET_DOCUMENTS
+        .iter()
+        .any(|(document, _)| *document == path)
 }
 
 fn is_social_preview_image(path: &str) -> bool {
@@ -648,6 +701,43 @@ mod tests {
             Some("text/javascript")
         );
         assert!(!response.body().is_empty());
+    }
+
+    #[test]
+    fn nexus_policy_is_scoped_to_certified_widget_documents() {
+        certify_all_assets();
+        for (document, alias) in WIDGET_DOCUMENTS {
+            assert!(
+                ASSETS_DIR.get_file(document).is_some(),
+                "Run npm run build:frontend first"
+            );
+            for route in [alias.to_string(), format!("/{document}")] {
+                for method in [Method::GET, Method::HEAD] {
+                    let request = HttpRequest::builder()
+                        .with_method(method)
+                        .with_url(route.clone())
+                        .build();
+                    let response = serve_asset_with_certificate(b"test-certificate", &request);
+                    assert_eq!(response.status_code(), StatusCode::OK);
+                    let policy = header_value(&response, "content-security-policy").unwrap();
+                    assert!(policy.contains("form-action 'none'"));
+                    assert!(policy.contains(&format!("frame-ancestors {NEXUS_PARENT};")));
+                    assert!(!policy.contains("https://www.jupiter-faucet.com;"));
+                    assert_eq!(
+                        header_value(&response, "cross-origin-opener-policy"),
+                        Some("same-origin")
+                    );
+                    assert!(header_value(&response, "ic-certificate").is_some());
+                }
+            }
+        }
+        let index =
+            serve_asset_with_certificate(b"test-certificate", &HttpRequest::get("/").build());
+        let csp = header_value(&index, "content-security-policy").unwrap();
+        assert!(csp.contains(
+            "frame-ancestors 'self' https://jupiter-faucet.com https://www.jupiter-faucet.com;"
+        ));
+        assert!(!csp.contains(NEXUS_PARENT));
     }
 
     #[test]

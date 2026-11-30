@@ -1,0 +1,31 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/target/gallery-release/gateway.7kYMctB1/dfx.json
+Replica API running in the background on 127.0.0.1:4977
+host canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+jupiter canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+Building canister 'host'.
+Building canister 'jupiter'.
+Finished building canisters.
+Installed code for canister jupiter, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x8831f1d572a2de437a8f2076bd146bf2ace14b332fa8ff6e6a0abb74dbef5715
+Upgraded code for canister jupiter, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xb6c9ddcb37d00547d03f9c0bab268f0537dbb1404297c7a19ab365410f7fe7d9
+Installed code for canister host, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xe39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4
+Upgraded code for canister host, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x5254b13dadbd12793b073482cc0ae48af4aabcde7ad2148f61cff0a13fca8bd2
+Upgraded code for canister host, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xe39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4
+Upgraded code for canister jupiter, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x8831f1d572a2de437a8f2076bd146bf2ace14b332fa8ff6e6a0abb74dbef5715
+uxrrr-q7777-77774-qaaaq-cai /memo-tracker 404
+HTTP/1.1 404 Not Found
+content-security-policy: default-src 'self';              connect-src 'self' https://icp0.io https://*.icp0.io https://icp-api.io;              base-uri 'self';              script-src 'self';              img-src 'self' data:;              style-src 'self';              style-src-attr 'none';              worker-src 'none';              child-src 'none';              frame-src 'none';              manifest-src 'self';              form-action 'self';              object-src 'none';              frame-ancestors 'self' https://jupiter-faucet.com https://www.jupiter-faucet.com;              upgrade-insecure-requests
+cross-origin-embedder-policy: require-corp
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+uqqxf-5h777-77774-qaaaa-cai /catalogue.json 200
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/target/gallery-release/gateway.7kYMctB1/dfx.json
+All local network processes stopped

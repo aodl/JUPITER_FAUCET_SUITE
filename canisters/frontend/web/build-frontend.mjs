@@ -12,6 +12,8 @@ const repoRoot = path.resolve(__dirname, '..', '..', '..');
 const assetsDir = path.join(repoRoot, 'canisters', 'frontend', 'public');
 const outDir = path.join(assetsDir, 'generated');
 const entryPoint = path.join(__dirname, 'src', 'main.js');
+const widgetEntry = path.join(__dirname, 'src', 'tracker-widget.js');
+const widgetSource = path.join(__dirname, 'widget');
 const manifestPath = path.join(outDir, 'frontend-bundle.json');
 const tempOutfile = path.join(outDir, '__app-build.js');
 const chunksDir = path.join(outDir, 'chunks');
@@ -55,17 +57,17 @@ const runtimeConfig = network === 'acceptance' ? JSON.parse(execFileSync('python
 
 await mkdir(outDir, { recursive: true });
 for (const oldName of await readdir(outDir)) {
-  if (/^app(?:\.[a-f0-9]{12})?\.js$/.test(oldName) || oldName === '__app-build.js') {
+  if (/^app(?:\.[a-f0-9]{12})?\.js$/.test(oldName) || oldName === '__app-build.js' || /^(?:__tracker-build\.js|tracker\.[a-f0-9]{12}\.(?:js|css))$/.test(oldName)) {
     await rm(path.join(outDir, oldName), { force: true });
   }
 }
 await rm(chunksDir, { recursive: true, force: true });
 
 await build({
-  entryPoints: [entryPoint],
+  entryPoints: { '__app-build': entryPoint, '__tracker-build': widgetEntry },
   bundle: true,
   outdir: outDir,
-  entryNames: '__app-build',
+  entryNames: '[name]',
   chunkNames: 'chunks/[name]-[hash]',
   format: 'esm',
   platform: 'browser',
@@ -88,3 +90,17 @@ await rename(tempOutfile, finalPath);
 await writeFile(manifestPath, JSON.stringify({ bundlePath: `generated/${finalName}` }, null, 2) + '\n');
 
 console.log(`Built frontend bundle for ${network} -> ${path.relative(repoRoot, finalPath)}`);
+
+const assetHash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+const trackerOutput = path.join(outDir, '__tracker-build.js');
+const trackerName = `tracker.${assetHash(await readFile(trackerOutput))}.js`;
+await rename(trackerOutput, path.join(outDir, trackerName));
+const styles = await readFile(path.join(widgetSource, 'widget.css'));
+const stylesName = `tracker.${assetHash(styles)}.css`;
+await writeFile(path.join(outDir, stylesName), styles);
+const metricsVersion = assetHash(await readFile(path.join(assetsDir, 'metrics.css')));
+const source = await readFile(path.join(widgetSource, 'memo-tracker.html'), 'utf8');
+await writeFile(path.join(outDir, 'memo-tracker.html'), source
+  .replaceAll('__WIDGET_BUNDLE__', `generated/${trackerName}`)
+  .replaceAll('__WIDGET_STYLES__', `generated/${stylesName}`)
+  .replaceAll('__METRICS_VERSION__', metricsVersion));

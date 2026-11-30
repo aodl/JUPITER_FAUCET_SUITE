@@ -1,0 +1,10 @@
+✔ shipped navbar supports keyboard activation, focus restoration, panel dismissal and scrolling (4785.922299ms)
+✔ shipped tracker bundle preserves invalid hash validation after obsolete raw load settles (11667.801632ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19491.652513

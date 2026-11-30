@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jupiter Memo Tracker</title>
+  <link rel="stylesheet" href="/metrics.css?v=__METRICS_VERSION__">
+  <link rel="stylesheet" href="/__WIDGET_STYLES__">
+  <script type="module" src="/__WIDGET_BUNDLE__"></script>
+</head><body class="jupiter-widget">
+  <main id="tracker-full">
+    <header class="widget-header">
+      <img src="/jupiter_faucet_token_logo.svg" width="48" height="48" alt="">
+      <div><p>Jupiter Faucet</p><h1>Memo Tracker</h1></div>
+    </header>
+    <form class="tracker-form" id="tracker-form">
+      <label for="tracker-principal-input">Canister principal</label>
+      <div class="tracker-input-row">
+        <input class="tracker-input mono" id="tracker-principal-input" type="text" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="pane-page-button" id="tracker-submit" type="submit">Track</button>
+      </div>
+    </form>
+    <nav aria-label="Tracker actions" class="widget-actions">
+      <button class="pane-page-button" id="refresh-tracker" type="button" disabled>Refresh</button>
+      <a id="open-full-tracker" href="https://www.jupiter-faucet.com/#metric-tracker" target="_blank" rel="noopener noreferrer">Open full Jupiter tracker</a>
+    </nav>
+    <p class="widget-source">History from Jupiter Historian and the ICP Index. All history means available retained history.</p>
+    <p class="pane-status-note tracker-status-note" id="tracker-status" role="status" hidden></p>
+    <div class="tracker-result" id="tracker-result"></div>
+  </main>
+  <section id="tracker-thumbnail" aria-label="Cycles balance history" hidden>
+    <div id="thumbnail-chart"></div>
+    <p id="thumbnail-status" role="status"></p>
+  </section>
+</body></html>

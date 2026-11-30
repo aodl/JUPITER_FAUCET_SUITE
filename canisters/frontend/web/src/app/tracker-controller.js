@@ -798,9 +798,63 @@ function trackerRangeRank(range) {
   return 1;
 }
 
-function trackerRangeCutoffNanos(range, anchorMs = Date.now()) {
+export function trackerRangeCutoffNanos(range, anchorMs = Date.now()) {
   const cutoffMs = trackerRangeCutoffMs(range, anchorMs);
   return cutoffMs === null ? null : BigInt(cutoffMs) * 1_000_000n;
+}
+
+const trackerCyclesChartPoints = (data) => sortedCycleSamples(data).map((sample) => {
+  const millis = Number(sample.timestampNanos / 1_000_000n);
+  const date = new Date(millis);
+  return {
+    label: `${date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })} UTC`,
+    timestampNanos: sample.timestampNanos,
+    startMs: millis,
+    endMs: millis + 1,
+    cycles: sample.cycles,
+  };
+});
+
+const trackerCyclesPointLabel = (point) => `${formatTimestampNanos(point.timestampNanos)}: ${formatCycles(point.cycles)}`;
+
+
+function renderCyclesBalanceChart(points, rangeLabel, timelineBuckets, compact = false) {
+  return renderLineChart({
+    buckets: points,
+    valueKey: 'cycles',
+    emptyMessage: `No cycles samples are available in ${rangeLabel}.`,
+    ariaLabel: `Cycles balance in ${rangeLabel}`,
+    valueFormatter: formatCycles,
+    pointLabelBuilder: trackerCyclesPointLabel,
+    xAxis: 'time',
+    xDomainBuckets: timelineBuckets,
+    xTickBuckets: timelineBuckets,
+    compact,
+  });
+}
+
+export function renderTrackerBalanceThumbnail(data, now = Date.now()) {
+  if (!data.overview) return { status: 'Not tracked by Jupiter Historian.' };
+  const points = trackerCyclesChartPoints(data);
+  const probe = optValue(data.overview.meta?.last_cycles_probe_result);
+  const probeUnavailable = probe && !probe.Ok;
+  if (!points.length) return { status: [
+    data.overview.cycles_points ? 'No retained balance samples in the last month.' : 'Tracked. No retained balance samples.',
+    ...(probeUnavailable ? ['Last probe unavailable.'] : []),
+  ].join(' ') };
+  const latest = points.at(-1);
+  const stale = now - latest.startMs > 14 * 86400000;
+  const status = [
+    `${stale ? 'Stale sample' : 'Latest sample'}: ${formatTimestampNanos(latest.timestampNanos)}`,
+    ...(probeUnavailable ? ['Last probe unavailable.'] : []),
+    ...(!data.cycles.complete ? ['Showing the newest available page.'] : []),
+  ].join(' ');
+  const monthStart = data.minTimestampNanos == null ? trackerRangeCutoffMs('month', now) : Number(data.minTimestampNanos / 1_000_000n);
+  const ticks = [monthStart, monthStart + 15 * 86400000, Math.max(now, latest.startMs)].map(startMs => ({
+    startMs, endMs: startMs + 1,
+    label: new Date(startMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  }));
+  return { chart: renderCyclesBalanceChart(points, TRACKER_RANGE_LABELS.month, ticks, true), status };
 }
 
 export function createTrackerController({
@@ -811,6 +865,7 @@ export function createTrackerController({
   loadNeuronData = loadNeuronStakeTrackerData,
   normalizeLoadError = normalizeError,
   simulatorHashForPrefill,
+  canisterWidget = false,
   onSimulatorPrefillHash = () => {},
 }) {
   const state = {
@@ -1100,20 +1155,6 @@ export function createTrackerController({
     });
   };
 
-  const trackerCyclesChartPoints = (data) => sortedCycleSamples(data).map((sample) => {
-    const millis = Number(sample.timestampNanos / 1_000_000n);
-    const date = new Date(millis);
-    return {
-      label: `${date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })} UTC`,
-      timestampNanos: sample.timestampNanos,
-      startMs: millis,
-      endMs: millis + 1,
-      cycles: sample.cycles,
-    };
-  });
-
-  const trackerCyclesPointLabel = (point) => `${formatTimestampNanos(point.timestampNanos)}: ${formatCycles(point.cycles)}`;
-
   const renderTrackerCyclesChart = (data, timelineBuckets, fullData = data) => {
     const points = trackerCyclesChartPoints(data);
     if (points.length === 0) {
@@ -1127,17 +1168,7 @@ export function createTrackerController({
       return `<div class="tracker-chart-empty">${escapeHtml(status.chartMessage)} ${renderCyclesHelpIcon()}</div>`;
     }
 
-    return renderLineChart({
-      buckets: points,
-      valueKey: 'cycles',
-      emptyMessage: `No cycles samples are available in ${trackerRangeLabel()}.`,
-      ariaLabel: `Cycles balance in ${trackerRangeLabel()}`,
-      valueFormatter: formatCycles,
-      pointLabelBuilder: trackerCyclesPointLabel,
-      xAxis: 'time',
-      xDomainBuckets: timelineBuckets,
-      xTickBuckets: timelineBuckets,
-    });
+    return renderCyclesBalanceChart(points, trackerRangeLabel(), timelineBuckets);
   };
 
   const renderTrackerCharts = (data, fullData = data) => {
@@ -1207,6 +1238,13 @@ export function createTrackerController({
   const renderRecognitionMessage = (data, principalText) => {
     const result = document.getElementById('tracker-result');
     if (!result) return;
+    if (canisterWidget) {
+      const message = document.createElement('div');
+      message.className = 'tracker-empty-state';
+      message.textContent = 'This canister is not tracked by Jupiter Historian. No cycle balance is available.';
+      result.replaceChildren(message);
+      return;
+    }
     const detail = data?.isRecognized
       ? 'Historian recognizes this principal, but not as a memo-registered endowment beneficiary.'
       : 'This principal is not a recognized endowment beneficiary.';
@@ -1217,6 +1255,19 @@ export function createTrackerController({
         <p>${renderCanisterTrackerLink(principalText)}</p>
         <p>${renderCanisterDashboardLink(principalText)}</p>
       </div>`;
+  };
+
+  const renderWidgetObservation = (data) => {
+    if (!canisterWidget) return '';
+    const latest = data.cycles?.items?.at(-1);
+    const probe = formatTimestampSeconds(optValue(data.overview?.meta?.last_cycles_probe_ts));
+    const result = optValue(data.overview?.meta?.last_cycles_probe_result);
+    const outcome = result?.Ok ? variantNameFromValue(result.Ok) : variantNameFromValue(result);
+    const sample = latest ? `${formatTimestampNanos(latest.timestamp_nanos)} (${variantNameFromValue(latest.source) || 'Historian probe'})` : 'Unavailable in loaded history';
+    return `<dl class="pane-detail-grid widget-observations">
+      <div><dt>Latest retained balance sample</dt><dd>${escapeHtml(sample)}</dd></div>
+      <div><dt>Last probe</dt><dd>${escapeHtml(probe)}${outcome ? ` (${escapeHtml(outcome)})` : ''}</dd></div>
+    </dl>`;
   };
 
   const renderCyclesOnlyData = (data, principalText) => {
@@ -1255,6 +1306,7 @@ export function createTrackerController({
       ${trackerHasLoadingPages(data) ? '<p class="pane-status-note tracker-status-note tracker-status-note--loading">Tracker charts are still loading. Available data is shown as each source completes.</p>' : ''}
       ${cyclesProbeIssueNote}
       ${renderTrackerLogs(data)}
+      ${renderWidgetObservation(data)}
       <dl class="pane-detail-grid tracker-summary-grid">
         <div><dt>Canister</dt><dd class="pane-detail-value">${renderCanisterTrackerLink(principalText)}</dd></div>
         <div><dt>Dashboard</dt><dd class="pane-detail-value">${renderCanisterDashboardLink(principalText)}</dd></div>
@@ -1329,6 +1381,7 @@ export function createTrackerController({
       ${trackerHistoryLoading ? '<p class="pane-status-note tracker-status-note tracker-status-note--loading">Tracker charts are still loading. Available data is shown as each source completes.</p>' : ''}
       ${cyclesProbeIssueNote}
       ${renderTrackerLogs(data)}
+      ${renderWidgetObservation(data)}
       <dl class="pane-detail-grid tracker-summary-grid">
         <div><dt>Canister</dt><dd class="pane-detail-value">${renderCanisterTrackerLink(principalText)}</dd></div>
         <div><dt>Dashboard</dt><dd class="pane-detail-value">${renderCanisterDashboardLink(principalText)}</dd></div>
@@ -1527,7 +1580,7 @@ export function createTrackerController({
     if (!result || result.innerHTML.trim()) return;
     result.innerHTML = `
       <div class="tracker-empty-state">
-        <p>Paste a memo to inspect Jupiter Faucet tracking history. Plain canister memos open cycle top-up tracking; dotted canister memos show raw ICP endowment history and incoming transfers for the selected destination account; numeric memos show public neuron endowment history and staking-account inflows.</p>
+        <p>${canisterWidget ? 'Select a canister to see its retained Jupiter history.' : 'Paste a memo to inspect Jupiter Faucet tracking history. Plain canister memos open cycle top-up tracking; dotted canister memos show raw ICP endowment history and incoming transfers for the selected destination account; numeric memos show public neuron endowment history and staking-account inflows.'}</p>
       </div>`;
   };
 
@@ -1572,7 +1625,7 @@ export function createTrackerController({
       void submitMemo();
       return;
     }
-    if (state.viewMode === 'cyclesTopUp' && state.data?.isCommitmentBeneficiary) {
+    if (state.viewMode === 'cyclesTopUp' && (canisterWidget ? state.data : state.data?.isCommitmentBeneficiary)) {
       renderData(state.data, state.principalText);
     } else if ((state.viewMode === 'rawIcpCanister' || state.viewMode === 'neuronStake') && state.data && state.parsedMemo) {
       renderRawIcpData(state.data, state.parsedMemo);
@@ -1604,7 +1657,7 @@ export function createTrackerController({
 
     const parsed = parseJupiterMemo(raw);
     state.parsedMemo = parsed;
-    if (parsed.kind === 'invalid') {
+    if (parsed.kind === 'invalid' || (canisterWidget && parsed.kind !== 'cyclesTopUp')) {
       state.progressRequestId = null;
       state.data = null;
       state.loadedRange = null;
@@ -1615,16 +1668,18 @@ export function createTrackerController({
       setLoading(false);
       result?.replaceChildren();
       renderPrompt();
-      setStatus(parsed.reason, 'error');
+      setStatus(parsed.reason || 'Enter a canister principal for cycles tracking.', 'error');
       input?.focus?.();
       return;
     }
 
     lastHashSubmitMemo = trackerSubmissionKey(raw);
+    state.data = null;
+    state.loadedRange = null;
     state.viewMode = parsed.kind;
     state.principalText = parsed.canisterText || '';
     state.protocolCanisterId = parseProtocolCanister(state.protocolCanisterText);
-    replaceLocationHash(raw);
+    if (!canisterWidget) replaceLocationHash(raw);
     setLoading(true);
     setStatus('Loading tracker data…', 'loading');
     const historyLimit = RAW_ICP_TRACKER_TRANSFER_LIMIT;
@@ -1771,7 +1826,7 @@ export function createTrackerController({
       result.dataset.rangeBound = 'true';
       result.addEventListener('click', (event) => {
         const simulatorLink = event.target instanceof Element ? event.target.closest('[data-simulator-prefill]') : null;
-        if (simulatorLink && result.contains(simulatorLink)) {
+        if (!canisterWidget && simulatorLink && result.contains(simulatorLink)) {
           event.preventDefault();
           const href = simulatorLink.getAttribute('href') || '#simulator';
           if (window.location.hash !== href) {
@@ -1784,15 +1839,31 @@ export function createTrackerController({
         if (!button || !result.contains(button)) return;
         event.preventDefault();
         if (button.disabled || button.getAttribute('aria-disabled') === 'true' || rawHistoryLoading()) return;
-        setRange(button.getAttribute('data-tracker-range') || 'month', { syncHash: true });
+        setRange(button.getAttribute('data-tracker-range') || 'month', { syncHash: !canisterWidget });
       });
     }
     setRange(state.range);
     renderPrompt();
   };
 
+  const clear = () => {
+    state.progressRequestId = null;
+    state.memoText = '';
+    state.principalText = '';
+    state.parsedMemo = null;
+    state.viewMode = '';
+    state.data = null;
+    state.loadedRange = null;
+    state.error = null;
+    setLoading(false);
+    setStatus();
+    document.getElementById('tracker-result')?.replaceChildren();
+    renderPrompt();
+  };
+
   return {
     state,
+    clear,
     bindLinks,
     bindPane,
     hydrateFromLocationHash,

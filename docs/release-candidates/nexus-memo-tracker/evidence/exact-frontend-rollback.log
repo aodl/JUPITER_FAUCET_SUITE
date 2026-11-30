@@ -1,0 +1,18 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/target/nexus-simplification/gateway.HWRof93c/dfx.json
+Replica API running in the background on 127.0.0.1:4969
+Building canister 'frontend'.
+Finished building canisters.
+Module hash: 0x8831f1d572a2de437a8f2076bd146bf2ace14b332fa8ff6e6a0abb74dbef5715
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x3ff8a382943bd58d3e6feb6c42052bb5f96bf648a8742cd83241fddd8f68f505
+upgrade candidate / HTTP 200 certificate v2
+upgrade candidate /memo-tracker HTTP 200 certificate v2
+upgrade candidate /canister-watchlist HTTP 200 certificate v2
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x8831f1d572a2de437a8f2076bd146bf2ace14b332fa8ff6e6a0abb74dbef5715
+upgrade preceding / HTTP 200 certificate v2
+upgrade preceding /memo-tracker HTTP 404 certificate v2
+upgrade preceding /canister-watchlist HTTP 404 certificate v2
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/target/nexus-simplification/gateway.HWRof93c/dfx.json
+All local network processes stopped

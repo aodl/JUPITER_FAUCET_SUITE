@@ -110,12 +110,13 @@ function buildGetCyclesHistoryArgs({ canisterId, startAfter = null, limit = TRAC
   };
 }
 
-async function loadTrackerCycles(historian, { canisterId, historyLimit, minTimestampNanos = null }) {
+async function loadTrackerCycles(historian, { canisterId, historyLimit, minTimestampNanos = null, maxPages = Infinity }) {
   const limit = positiveLimit(historyLimit);
   const items = [];
   let startAfter = null;
   let nextStartAfter = null;
-  while (items.length < limit) {
+  let complete = false;
+  for (let pageIndex = 0; pageIndex < maxPages && items.length < limit; pageIndex++) {
     const page = await historian.get_cycles_history(buildGetCyclesHistoryArgs({
       canisterId,
       startAfter,
@@ -128,10 +129,14 @@ async function loadTrackerCycles(historian, { canisterId, historyLimit, minTimes
       if (items.length >= limit) break;
     }
     nextStartAfter = readOptional(page?.next_start_after_ts);
-    if (pageCrossedTimestampCutoff(pageItems, minTimestampNanos) || nextStartAfter === null || nextStartAfter === undefined) break;
+    if (pageCrossedTimestampCutoff(pageItems, minTimestampNanos) || nextStartAfter == null) {
+      complete = true;
+      break;
+    }
     startAfter = nextStartAfter;
   }
   return {
+    ...(maxPages !== Infinity && { complete }),
     items: items.sort((left, right) => {
       const leftTs = typeof left.timestamp_nanos === 'bigint' ? left.timestamp_nanos : BigInt(left.timestamp_nanos);
       const rightTs = typeof right.timestamp_nanos === 'bigint' ? right.timestamp_nanos : BigInt(right.timestamp_nanos);
@@ -316,6 +321,18 @@ export async function loadRelayInstances(historian) {
   }
 }
 
+export async function loadTrackerBalance({ canisterId, minTimestampNanos, ...clientOptions }) {
+  const { historian } = await createHistorianClient(clientOptions);
+  const overview = readOptional(await historian.get_canister_overview(canisterId));
+  if (overview && principalToText(overview.canister_id) !== principalToText(canisterId)) {
+    throw new Error('Historian returned a different canister.');
+  }
+  const cycles = overview ? await loadTrackerCycles(historian, {
+    canisterId, minTimestampNanos, historyLimit: TRACKER_HISTORY_PAGE_SIZE, maxPages: 1,
+  }) : { items: [], complete: true };
+  return { canisterId, overview, cycles, minTimestampNanos };
+}
+
 export async function loadTrackerData({
   historianCanisterId,
   host,
@@ -330,6 +347,7 @@ export async function loadTrackerData({
   historyLimit = TRACKER_HISTORY_PAGE_SIZE,
   minTimestampNanos = null,
   onProgress = null,
+  balance = null,
 } = {}) {
   if (!canisterId) {
     throw new Error('A canister ID is required');
@@ -344,8 +362,9 @@ export async function loadTrackerData({
     historianActorFactory,
   });
 
-  const overview = await historian.get_canister_overview(canisterId);
-  const overviewValue = readOptional(overview);
+  const matchingBalance = balance && principalToText(balance.canisterId) === principalToText(canisterId)
+    && balance.minTimestampNanos === minTimestampNanos;
+  const overviewValue = matchingBalance ? balance.overview : readOptional(await historian.get_canister_overview(canisterId));
   const isCommitmentBeneficiary = hasCanisterTrackingReason(overviewValue?.tracking_reasons, 'MemoCommitment');
 
   if (!overviewValue) {
@@ -401,7 +420,8 @@ export async function loadTrackerData({
     page: false,
     errorKey: 'commitmentRouteSummary',
   });
-  const cyclesPromise = trackProgressPromise(loadTrackerCycles(historian, {
+  const cyclesPromise = trackProgressPromise(matchingBalance && balance.cycles.complete
+    ? Promise.resolve(balance.cycles) : loadTrackerCycles(historian, {
     canisterId,
     historyLimit,
     minTimestampNanos,

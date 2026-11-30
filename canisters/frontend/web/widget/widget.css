@@ -1,0 +1,22 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #eaf1ff; background: #101827; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(.9rem, 3vw, 2rem); }
+main { max-width: 74rem; margin-inline: auto; min-width: 0; }
+.widget-header { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.25rem; }
+.widget-header p { margin: 0; color: #9fbbdf; }
+.widget-header h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+.widget-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .7rem 0; }
+a { color: #a6d5ff; }
+.widget-source { color: #b2c2d8; font-size: .88rem; margin: .7rem 0; }
+.jupiter-widget .tracker-summary-grid { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.jupiter-widget .pane-detail-value { overflow-wrap: anywhere; }
+.jupiter-widget .tracker-chart-wrapper, .jupiter-widget .tracker-chart-card { min-width: 0; }
+.jupiter-widget .tracker-input-row { grid-template-columns: minmax(0, 1fr) auto; }
+.jupiter-widget .tracker-input { min-width: 0; width: 100%; }
+.jupiter-widget .pane-page-button { cursor: pointer; }
+.jupiter-widget .pane-page-button:disabled { cursor: default; opacity: .65; }
+.jupiter-widget .mono { font-family: ui-monospace, monospace; }
+[hidden] { display: none !important; }
+body.thumbnail-mode { padding: .45rem; }
+#thumbnail-chart .tracker-chart-svg { width: 100%; height: auto; max-height: 9.5rem; }
+#thumbnail-status { margin: .35rem 0; color: #b2c2d8; font-size: .85rem; }

@@ -1,0 +1,14 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/.local/nexus-integration/gateway.fVwMq0M8/dfx.json
+Replica API running in the background on 127.0.0.1:4977
+host canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+jupiter canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+Installed code for canister jupiter, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Installed code for canister host, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Loaded the real example and recorded its charts.
+Month, year and all-history finished.
+A blocked earlier response did not replace an untracked or cleared selection.
+Source failure recovered through Refresh.
+The standalone widget accepted a manual canister.
+Using project-specific network 'local' defined in /home/codexdev/src/Jupiter_Faucet_Suite/.local/nexus-integration/gateway.fVwMq0M8/dfx.json
+All local network processes stopped

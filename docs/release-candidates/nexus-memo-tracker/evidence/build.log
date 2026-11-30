@@ -1,0 +1,10 @@
+
+> build:frontend
+> node canisters/frontend/web/build-frontend.mjs
+
+Built frontend bundle for ic -> canisters/frontend/public/generated/app.1443e903b2bf.js
+Using jupiter-faucet-frontend asset version: frontend-nexus-4cd4fa4eba52
+Using jupiter-faucet-frontend bundle path: generated/app.1443e903b2bf.js
+   Compiling jupiter-faucet-frontend v0.1.0 (/home/codexdev/src/Jupiter_Faucet_Suite/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 3.77s
+Built jupiter-faucet-frontend: release-artifacts/jupiter_faucet_frontend.wasm release-artifacts/jupiter_faucet_frontend.wasm.gz

@@ -1,0 +1,24 @@
+{
+  "canister": "jufzc-caaaa-aaaar-qb5da-cai",
+  "source": "Management canister canister_info query",
+  "deployments": [
+    {
+      "timestampNanos": "1793779666418715934",
+      "canisterVersion": "151895",
+      "mode": "upgrade",
+      "moduleSha256": "cba64e0e205f6daadddd25371dca2a95dd4bc63d5eda16fb42d28782ca0a966c"
+    },
+    {
+      "timestampNanos": "1793792551030520780",
+      "canisterVersion": "151900",
+      "mode": "upgrade",
+      "moduleSha256": "05db4b6d3c3177c9250d26df05845e459e7753c7733c3bebf4f9cc0fa9be12b3"
+    },
+    {
+      "timestampNanos": "1794292921036984012",
+      "canisterVersion": "151905",
+      "mode": "upgrade",
+      "moduleSha256": "8831f1d572a2de437a8f2076bd146bf2ace14b332fa8ff6e6a0abb74dbef5715"
+    }
+  ]
+}
