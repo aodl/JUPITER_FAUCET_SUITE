@@ -1,0 +1,19 @@
+Canister status call result for gvey7-gyaaa-aaaar-qb4fq-cai.
+Status: Running
+Controllers: 77deu-baaaa-aaaar-qb6za-cai amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 3_171_732_373 Cycles
+Memory Size: 13_649_626 Bytes
+Balance: 48_271_418_979_590 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0xb6c9ddcb37d00547d03f9c0bab268f0537dbb1404297c7a19ab365410f7fe7d9
+Number of queries: 28_084
+Instructions spent in queries: 90_416_355_414
+Total query request payload size: 17_709_920 Bytes
+Total query response payload size: 703_432_018 Bytes
+Log visibility: public

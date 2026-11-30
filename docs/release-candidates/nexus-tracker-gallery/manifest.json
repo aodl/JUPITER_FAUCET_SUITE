@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "runtime_revision": "2a4cfa807fa38b97a1cbb520d3a14e16c5b978b4",
+  "asset_version": "frontend-nexus-2a4cfa807fa3",
+  "source_date_epoch": 1796068582,
+  "package": {
+    "path": "packages/jupiter_faucet_frontend.wasm.gz",
+    "gzip_bytes": 2462315,
+    "gzip_sha256": "b6c9ddcb37d00547d03f9c0bab268f0537dbb1404297c7a19ab365410f7fe7d9",
+    "wasm_bytes": 4330432,
+    "wasm_sha256": "0a0346a326a9226de9742c74d028b9c63aeb4ce9f94651eb4ecaa0b1e4b4eb3c"
+  },
+  "authorized_test_canister": "gvey7-gyaaa-aaaar-qb4fq-cai",
+  "production_frontend_canister": "jufzc-caaaa-aaaar-qb5da-cai",
+  "production_installation": "awaiting owner review and action",
+  "supersedes_gzip_sha256": "3ff8a382943bd58d3e6feb6c42052bb5f96bf648a8742cd83241fddd8f68f505"
+}

@@ -1,5 +1,7 @@
 # Jupiter Memo Tracker for Network Nexus
 
+Superseded by the [tracker gallery candidate](../nexus-tracker-gallery/README.md). This record preserves the earlier design and packages for review history.
+
 Jupiter owns the tracker, signed source reads, cycle and burn semantics and rendering. The existing Memo Tracker pane and the dedicated document both use `createTrackerController`, the same Historian and ICP Index adapters and the same chart and burn-estimation implementation. The full site keeps the plain, dotted canister and neuron memo routes. The dedicated document handles only canonical canister principals. The Network Nexus host uses its existing typed composition path. IC Widgets and Historian packages do not change.
 
 ## Certified documents and composition

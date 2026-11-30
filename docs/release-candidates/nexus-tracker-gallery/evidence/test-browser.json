@@ -1,0 +1,17 @@
+{
+  "url": "https://gvey7-gyaaa-aaaar-qb4fq-cai.icp.net/memo-tracker?canister=ss2fx-dyaaa-aaaar-qacoq-cai&range=month",
+  "observed": "NnsRootStatus and cycles chart",
+  "queryReadPaths": [
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/read_state",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/ss2fx-dyaaa-aaaar-qacoq-cai/query",
+    "/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+    "/api/v3/canister/ss2fx-dyaaa-aaaar-qacoq-cai/read_state"
+  ],
+  "writes": [],
+  "errors": []
+}

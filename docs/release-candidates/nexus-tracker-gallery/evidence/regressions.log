@@ -1,0 +1,16 @@
+ℹ suites 0
+ℹ pass 501
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 22484.304328
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.98s
+
+
+> lint:frontend-exports
+> node tools/scripts/check-frontend-exports.mjs
+
+Frontend internal export check passed
+Production reachability, generated bindings, Cargo audit and deny, npm audit, OSV and both SBOM generations passed under tools/scripts/security-scan.
