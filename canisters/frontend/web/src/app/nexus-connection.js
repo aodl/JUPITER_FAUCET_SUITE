@@ -26,7 +26,8 @@ function within(value, limit) {
     if (typeof item === 'string') return (remaining -= item.length) >= 0;
     if (typeof item === 'number') return Number.isFinite(item);
     if (item === null || typeof item === 'boolean') return true;
-    if (typeof item !== 'object' || (!Array.isArray(item) && ![Object.prototype, null].includes(Object.getPrototypeOf(item)))) return false;
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item) ? item.length > remaining : ![Object.prototype, null].includes(Object.getPrototypeOf(item))) return false;
     for (const key in item) {
       if (!Object.hasOwn(item, key) || (remaining -= key.length) < 0 || !valid(item[key], depth + 1)) return false;
     }

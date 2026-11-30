@@ -36,6 +36,7 @@ test('Nexus connection requires exact parent, session, and advancing generation'
   configure({ generation: 2 });
   configure({ generation: 1 });
   configure({ generation: 3, values: { canister: 'x'.repeat(70000) } });
+  configure({ generation: 4, values: { canister: new Array(1_000_000_000) } });
   stale({ canister: ready });
   sends({ canister: ready });
   sends({});
