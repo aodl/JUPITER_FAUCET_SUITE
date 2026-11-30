@@ -45,9 +45,7 @@ static ASSETS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/public");
 const IMMUTABLE_ASSET_CACHE_CONTROL: &str = "public, max-age=31536000, immutable";
 const NO_CACHE_ASSET_CACHE_CONTROL: &str = "public, no-cache, no-store";
 const SOCIAL_PREVIEW_IMAGE_PATHS: [&str; 1] = ["og/preview-20260520.jpg"];
-const WIDGET_DOCUMENTS: [(&str, &str); 1] = [
-    ("generated/memo-tracker.html", "/memo-tracker"),
-];
+const WIDGET_DOCUMENTS: [(&str, &str); 1] = [("generated/memo-tracker.html", "/memo-tracker")];
 const NEXUS_PARENT: &str = "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net";
 const PRIVATE_BUILD_MANIFEST_PATH: &str = "generated/frontend-bundle.json";
 

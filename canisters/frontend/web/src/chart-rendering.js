@@ -44,13 +44,14 @@ function chartGeometry(compact = false) {
   const width = compact ? 360 : DEFAULT_WIDTH;
   const height = compact ? 145 : DEFAULT_HEIGHT;
   const chartWidth = width - DEFAULT_PAD_LEFT - DEFAULT_PAD_RIGHT;
-  const chartHeight = height - DEFAULT_PAD_TOP - DEFAULT_PAD_BOTTOM;
+  const padTop = compact ? 30 : DEFAULT_PAD_TOP;
+  const chartHeight = height - padTop - DEFAULT_PAD_BOTTOM;
   return {
     width,
     height,
     padLeft: DEFAULT_PAD_LEFT,
     padRight: DEFAULT_PAD_RIGHT,
-    padTop: DEFAULT_PAD_TOP,
+    padTop,
     padBottom: DEFAULT_PAD_BOTTOM,
     chartWidth,
     chartHeight,
@@ -333,7 +334,7 @@ export function renderLineChart({
       })()
     : '';
   const maxLabel = valueFormatter ? valueFormatter(maxValue) : maxValue.toString();
-  const minLabel = minValue < 0n ? `<text class="tracker-chart-y-label" x="8" y="${Math.max(34, baselineY - 2).toFixed(2)}">${escapeChartHtml(valueFormatter ? valueFormatter(minValue) : minValue.toString())}</text>` : '';
+  const minLabel = minValue < 0n || compact ? `<text class="tracker-chart-y-label" x="8" y="${Math.max(34, baselineY - 2).toFixed(2)}">${escapeChartHtml(valueFormatter ? valueFormatter(minValue) : minValue.toString())}</text>` : '';
   return `
     <svg class="tracker-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeChartHtml(ariaLabel)}">
       <line class="tracker-chart-axis" x1="${padLeft}" y1="${baselineY}" x2="${width - padRight}" y2="${baselineY}"></line>

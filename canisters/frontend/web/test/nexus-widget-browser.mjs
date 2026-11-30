@@ -57,8 +57,8 @@ try {
     return () => ({ ms: Date.now() - started, requests: methods.slice(index) });
   };
   const chartReady = widget => widget.locator('#thumbnail-chart svg').waitFor({ state: 'visible', timeout: 65000 });
-  const widgetFrame = title => page.frameLocator('iframe[title="' + title + '"]');
-  const idle = widget => widget.locator('#tracker-result .tracker-summary-loading').first().waitFor({ state: 'hidden', timeout: 65000 });
+  const widgetFrame = title => page.frameLocator('.widgets.gallery:visible iframe[title="' + title + '"]');
+  const idle = widget => widget.locator('#tracker-submit:enabled').waitFor({ state: 'attached', timeout: 65000 });
   await page.goto(host);
   const fleetStart = stopwatch();
   await page.getByRole('button', { name: 'Canister fleet', exact: true }).click();
@@ -76,14 +76,18 @@ try {
   await page.screenshot({ path: resolve(directory, 'fleet-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  await page.screenshot({ path: resolve(directory, 'fleet-390.png'), fullPage: true });
+  await page.screenshot({ path: resolve(directory, 'fleet-390.png') });
+  await widgetFrame('IC Widgets standalone').locator('#thumbnail-status').waitFor();
+  await page.locator('.widgets.gallery:visible iframe[title="IC Widgets standalone"]').scrollIntoViewIfNeeded();
+  await chartReady(widgetFrame('IC Widgets standalone'));
+  await page.screenshot({ path: resolve(directory, 'fleet-390-charts.png') });
   await page.setViewportSize({ width: 1360, height: 1050 });
 
   const initial = stopwatch();
   await page.getByRole('button', { name: 'Tracker example', exact: true }).click();
   const title = await page.locator('.widgets.gallery article:visible h3').innerText();
   const widget = widgetFrame(title);
-  const frame = page.locator('iframe[title="' + title + '"]');
+  const frame = page.locator('.widgets.gallery:visible iframe[title="' + title + '"]');
   const input = widget.getByLabel('Canister principal');
   await chartReady(widget);
   assert.equal(await widget.locator('form:visible, #tracker-result:visible').count(), 0);
